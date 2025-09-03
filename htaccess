@@ -1,0 +1,85 @@
+ 
+# <IfModule mod_rewrite.c>
+# RewriteEngine On
+# RewriteBase /
+# RewriteRule ^index.php$ - [L]
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteCond %{REQUEST_FILENAME} !-d
+# RewriteRule . index.php [L]
+# </IfModule>
+
+
+
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Redirect all traffic to HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Disable Directory Browsing
+Options -Indexes
+
+# Set Security Headers
+<IfModule mod_headers.c>
+    # Prevent MIME type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Prevent cross-site scripting (XSS) attacks
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Prevent clickjacking by disallowing framing
+    Header always set X-Frame-Options "DENY"
+    
+    # Content Security Policy (CSP) to control allowed resources
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+</IfModule>
+
+# Block access to hidden files (e.g., .git, .env)
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Disable file execution in the uploads directory
+<Directory "/uploads">
+    <FilesMatch "\.(php|pl|py|jsp|asp|sh|cgi)$">
+        Order Deny,Allow
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+# Deny access to sensitive files (e.g., .env, .json, .ini, .log)
+<FilesMatch "\.(env|json|lock|ini|log|sh|bash|bak|sql)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Optional: Limit access to specific directories by IP address
+<Directory "/admin">
+    Order Deny,Allow
+    Deny from all
+    Allow from 123.456.789.101  # Replace with your IP address
+</Directory>
+
+# Disable Server Signature (hide server info)
+ServerSignature Off
+
+# Enable Gzip Compression for Performance
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Don’t rewrite real files or folders
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Send everything else to index.html
+  RewriteRule . /index.html [L]
+</IfModule>
+
+
+
